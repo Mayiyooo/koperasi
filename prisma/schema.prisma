@@ -14,9 +14,16 @@ datasource db {
 // 👥 Anggota & Jabatan
 // =======================
 model Jabatan {
-  id       Int       @id @default(autoincrement())
-  nama     String
-  anggota  Anggota[]
+  id          Int        @id @default(autoincrement())
+  nama        String
+
+  // Audit
+  created_at  DateTime   @default(now())
+  updated_at  DateTime?  @updatedAt
+  created_by  Int?
+  updated_by  Int?
+
+  anggota     Anggota[]
 
   @@map("jabatan")
 }
@@ -30,7 +37,12 @@ model Anggota {
   alamat      String?
   no_hp       String?
 
-  // Relasi
+  // Audit
+  created_at  DateTime   @default(now())
+  updated_at  DateTime?  @updatedAt
+  created_by  Int?
+  updated_by  Int?
+
   jabatan     Jabatan    @relation(fields: [id_jabatan], references: [id])
   tabungan    Tabungan[]
   pinjaman    Pinjaman[]
@@ -43,9 +55,16 @@ model Anggota {
 // 💰 Tabungan & Penarikan
 // =======================
 model KategoriSimpanan {
-  id        Int         @id @default(autoincrement())
-  nama      String
-  tabungan  Tabungan[]
+  id          Int        @id @default(autoincrement())
+  nama        String
+
+  // Audit
+  created_at  DateTime   @default(now())
+  updated_at  DateTime?  @updatedAt
+  created_by  Int?
+  updated_by  Int?
+
+  tabungan    Tabungan[]
 
   @@map("kategori_simpanan")
 }
@@ -56,9 +75,13 @@ model Tabungan {
   id_kategori_simpanan  Int
   tanggal               DateTime
   jumlah                Float
-  note                  String?
 
-  // Relasi
+  // Audit
+  created_at            DateTime         @default(now())
+  updated_at            DateTime?        @updatedAt
+  created_by            Int?
+  updated_by            Int?
+
   anggota               Anggota          @relation(fields: [id_anggota], references: [id])
   kategoriSimpanan      KategoriSimpanan @relation(fields: [id_kategori_simpanan], references: [id])
   penarikan             Penarikan[]
@@ -72,9 +95,13 @@ model Penarikan {
   id_tabungan Int
   tanggal     DateTime
   jumlah      Float
-  note        String?
 
-  // Relasi
+  // Audit
+  created_at  DateTime  @default(now())
+  updated_at  DateTime? @updatedAt
+  created_by  Int?
+  updated_by  Int?
+
   anggota     Anggota   @relation(fields: [id_anggota], references: [id])
   tabungan    Tabungan  @relation(fields: [id_tabungan], references: [id])
 
@@ -85,9 +112,16 @@ model Penarikan {
 // 💸 Pinjaman & Angsuran
 // =======================
 model KategoriJangkaWaktu {
-  id        Int         @id @default(autoincrement())
-  nama      String
-  pinjaman  Pinjaman[]
+  id          Int        @id @default(autoincrement())
+  nama        String
+
+  // Audit
+  created_at  DateTime   @default(now())
+  updated_at  DateTime?  @updatedAt
+  created_by  Int?
+  updated_by  Int?
+
+  pinjaman    Pinjaman[]
 
   @@map("kategori_jangka_waktu")
 }
@@ -99,10 +133,17 @@ model Pinjaman {
   tanggal               DateTime
   jumlah                Float
   status                String
-  note                  String?
   tanggal_jatuh_tempo   DateTime
 
-  // Relasi
+  // Soft delete
+  deleted_at            DateTime?
+
+  // Audit
+  created_at            DateTime            @default(now())
+  updated_at            DateTime?           @updatedAt
+  created_by            Int?
+  updated_by            Int?
+
   anggota               Anggota             @relation(fields: [id_anggota], references: [id])
   jangkaWaktu           KategoriJangkaWaktu @relation(fields: [id_jangka_waktu], references: [id])
   angsuran              Angsuran[]
@@ -116,9 +157,13 @@ model Angsuran {
   tanggal_pembayaran  DateTime
   jumlah_pembayaran   Float
   sisa_pinjaman       Float
-  note                String?
 
-  // Relasi
+  // Audit
+  created_at          DateTime  @default(now())
+  updated_at          DateTime? @updatedAt
+  created_by          Int?
+  updated_by          Int?
+
   pinjaman            Pinjaman  @relation(fields: [pinjaman_id], references: [id])
 
   @@map("angsuran")
@@ -128,10 +173,15 @@ model Angsuran {
 // 🏦 Kas Koperasi
 // =======================
 model KasKoperasi {
-  id       Int       @id @default(autoincrement())
-  nominal  Float
-  tanggal  DateTime
-  note     String?
+  id          Int       @id @default(autoincrement())
+  nominal     Float
+  tanggal     DateTime
+
+  // Audit
+  created_at  DateTime  @default(now())
+  updated_at  DateTime? @updatedAt
+  created_by  Int?
+  updated_by  Int?
 
   @@map("kas_koperasi")
 }
